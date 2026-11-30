@@ -1,0 +1,14 @@
+[Unit]
+Description=Recover CuidadoCoop after an interrupted backup
+Requires=docker.service
+After=docker.service
+Before=cuidado-backup.service cuidado-auto-deploy@cuidado.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/cuidado-deploy/daily_backup.py recover
+RemainAfterExit=yes
+TimeoutStartSec=5min
+
+[Install]
+WantedBy=multi-user.target

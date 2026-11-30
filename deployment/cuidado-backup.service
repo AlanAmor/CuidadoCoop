@@ -1,0 +1,12 @@
+[Unit]
+Description=Create a consistent CuidadoCoop backup
+Requires=docker.service cuidado-backup-recover.service
+After=docker.service network-online.target cuidado-backup-recover.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/cuidado-deploy/daily_backup.py backup
+ExecStopPost=/usr/bin/python3 /usr/local/lib/cuidado-deploy/daily_backup.py recover
+TimeoutStartSec=45min
+TimeoutStopSec=5min

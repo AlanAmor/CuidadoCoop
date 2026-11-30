@@ -62,6 +62,17 @@ def clear_pending(path):
     sync_directory(path.parent)
 
 
+def recover_scheduled_backup(root):
+    marker = root / "auto" / "backup-pending.json"
+    if not marker.exists():
+        return
+    LOG.warning("Restarting CuidadoCoop after an interrupted backup")
+    run("docker", "start", "cuidado-coop-app-1")
+    wait_cuidado()
+    run("docker", "start", "cuidado-coop-nginx-1")
+    clear_pending(marker)
+
+
 def compose(root, override, *arguments):
     command = ["docker", "compose", "--project-directory", root, "-f", root / "compose.yaml"]
     if override is not None:
@@ -145,6 +156,26 @@ def check_disk(root):
         raise RuntimeError(f"Insufficient disk space: {available} bytes free, {required} required")
 
 
+def backup_legajo_index():
+    query = (
+        "SELECT JSON_ARRAY('socios', id, CONCAT_WS(' ', nombre, apellido)) FROM socios "
+        "UNION ALL SELECT JSON_ARRAY('clientes', id, nombre_paciente) FROM clientes"
+    )
+    rows = run(
+        "docker", "exec", "cuidado-coop-db-1", "sh", "-c",
+        'MYSQL_PWD="$MYSQL_ROOT_PASSWORD" exec mysql -u root --default-character-set=utf8mb4 '
+        '--batch --raw --skip-column-names cooperativa_db -e "$1"',
+        "sh", query, capture=True,
+    )
+    index = {"socios": {}, "clientes": {}}
+    for line in rows.splitlines():
+        kind, identifier, name = json.loads(line)
+        if kind not in index or not isinstance(identifier, int) or not isinstance(name, str):
+            raise ValueError("Invalid legajo owner in database")
+        index[kind][str(identifier)] = name
+    return index
+
+
 def backup_cuidado(root, revision):
     backups = root / "backups"
     backups.mkdir(mode=0o700, exist_ok=True)
@@ -172,6 +203,7 @@ def backup_cuidado(root, revision):
             raise RuntimeError("Database backup failed")
         target.flush()
         os.fsync(target.fileno())
+    save_json(backup / "legajos-index.json", backup_legajo_index())
     archive = backup / "legajos.tar.gz"
     run("tar", "--numeric-owner", "-C", root / "legajos", "-czf", archive, ".")
     run("gzip", "-t", db_file)
@@ -367,6 +399,8 @@ def main(project):
         except BlockingIOError:
             LOG.info("Deployment already running for %s", project)
             return
+        if project == "cuidado":
+            recover_scheduled_backup(root)
         pending = auto / "pending.json"
         if pending.exists():
             interrupted = json.loads(pending.read_text(encoding="utf-8"))

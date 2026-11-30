@@ -84,6 +84,16 @@ class AutoDeployTest(unittest.TestCase):
                 deploy.import_database(path)
         self.assertEqual(importer.stdin.saved, b"CREATE TABLE test (id INT);\n")
 
+    def test_backup_index_preserves_names_and_ids(self):
+        rows = '\n'.join([
+            json.dumps(["socios", 1, "María Pérez"], ensure_ascii=False),
+            json.dumps(["clientes", 1, "María Pérez"], ensure_ascii=False),
+        ])
+        with patch.object(deploy, "run", return_value=rows):
+            index = deploy.backup_legajo_index()
+        self.assertEqual(index, {"socios": {"1": "María Pérez"},
+                                 "clientes": {"1": "María Pérez"}})
+
     def test_interrupted_revision_is_recovered_and_not_retried(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)

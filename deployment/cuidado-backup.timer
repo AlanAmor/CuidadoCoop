@@ -1,0 +1,10 @@
+[Unit]
+Description=Back up CuidadoCoop daily
+
+[Timer]
+OnCalendar=*-*-* 02:00:00 America/Argentina/Buenos_Aires
+Persistent=true
+Unit=cuidado-backup.service
+
+[Install]
+WantedBy=timers.target

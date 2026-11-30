@@ -1,0 +1,9 @@
+[Unit]
+Description=Check infrastructure and send operational alerts
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/python3 /usr/local/lib/cuidado-deploy/monitor.py
+TimeoutStartSec=3min

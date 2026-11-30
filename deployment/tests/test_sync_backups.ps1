@@ -20,12 +20,17 @@ $pattern = '^\d{8}T\d{6}Z-[0-9a-f]{40}$'
 
 function Invoke-BackupServer {
     param([string]$Action, [string]$Id, [string]$OutputPath)
+    if ($Action -eq 'list') {
+        return '["20261130T210000Z-aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa","20261130T210001Z-bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"]'
+    }
     if ($Action -ne 'export') { throw 'Unexpected test operation.' }
     Copy-Item -LiteralPath $script:fixturePackage -Destination $OutputPath
 }
 
 try {
     New-Item -ItemType Directory -Path $destination, $fixture | Out-Null
+    $list = @(Get-BackupList)
+    if ($list.Count -ne 2 -or $list[0] -ne $id) { throw 'Backup list parsing failed.' }
     $files = Join-Path $testRoot 'files'
     New-Item -ItemType Directory -Path (Join-Path $files 'socios\1') -Force | Out-Null
     Set-Content -LiteralPath (Join-Path $files 'socios\1\archivo.pdf') -Value 'legajo'

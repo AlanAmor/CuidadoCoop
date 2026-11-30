@@ -62,6 +62,17 @@ function Safe-Name {
     return "$clean - ID $Id"
 }
 
+function Get-BackupList {
+    $json = Invoke-BackupServer -Action 'list'
+    $items = ConvertFrom-Json -InputObject $json
+    foreach ($id in $items) {
+        if ($id -isnot [string] -or $id -notmatch $pattern) {
+            throw 'Invalid backup received from server.'
+        }
+        Write-Output $id
+    }
+}
+
 function Sync-One {
     param([string]$Id)
     $final = Join-Path $destination "respaldo-$Id"
@@ -154,9 +165,8 @@ try {
     try { $locked = $mutex.WaitOne(0) }
     catch [System.Threading.AbandonedMutexException] { $locked = $true }
     if (-not $locked) { throw 'Another backup synchronization is already running.' }
-    $backups = @(Invoke-BackupServer -Action 'list' | ConvertFrom-Json)
+    $backups = @(Get-BackupList)
     foreach ($id in $backups) {
-        if ($id -notmatch $pattern) { throw 'Invalid backup received from server.' }
         Sync-One -Id $id
         Invoke-BackupServer -Action 'ack' -Id $id | Out-Null
     }

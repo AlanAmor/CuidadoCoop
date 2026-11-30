@@ -57,7 +57,7 @@
             </ol>
         </details>
 
-        <form method="post" th:action="@{/configuracion/correo}">
+        <form method="post" th:action="@{/configuracion/correo}" autocomplete="off">
             <div class="form-grid">
                 <div class="field">
                     <label for="smtp-host">Servidor SMTP</label>
@@ -71,7 +71,7 @@
                 </div>
                 <div class="field">
                     <label for="smtp-username">Correo electrónico / Usuario SMTP</label>
-                    <input id="smtp-username" name="username" type="email" required
+                    <input id="smtp-username" name="username" type="email" autocomplete="off" required
                            th:value="${configCorreo.username}" placeholder="Ej: grupoazul.ucd@gmail.com">
                 </div>
                 <div class="field">
@@ -79,7 +79,7 @@
                         Contraseña SMTP / Contraseña de aplicación
                         <small class="muted" th:if="${correoConfigurado}">(dejar vacío para mantener la actual)</small>
                     </label>
-                    <input id="smtp-password" name="password" type="password"
+                    <input id="smtp-password" name="password" type="password" autocomplete="new-password"
                            th:required="${!correoConfigurado}"
                            placeholder="••••••••••••••••">
                 </div>

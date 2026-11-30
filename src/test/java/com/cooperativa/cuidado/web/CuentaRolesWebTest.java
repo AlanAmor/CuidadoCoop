@@ -4,6 +4,7 @@ import com.cooperativa.cuidado.asistencia.Asistencia;
 import com.cooperativa.cuidado.asistencia.AsistenciaRepository;
 import com.cooperativa.cuidado.cliente.Cliente;
 import com.cooperativa.cuidado.cliente.ClienteRepository;
+import com.cooperativa.cuidado.correo.service.CorreoService;
 import com.cooperativa.cuidado.cuenta.RolUsuario;
 import com.cooperativa.cuidado.cuenta.RolUsuarioRepository;
 import com.cooperativa.cuidado.cuenta.UsuarioCuenta;
@@ -57,6 +58,9 @@ class CuentaRolesWebTest {
 
     @Autowired
     private MockMvc mockMvc;
+
+    @Autowired
+    private CorreoService correoService;
 
     @Autowired
     private UsuarioCuentaRepository usuarioRepository;
@@ -128,7 +132,11 @@ class CuentaRolesWebTest {
         // Configurar cuenta de correo desde /configuracion/correo
         mockMvc.perform(get("/configuracion/correo").session(sesionAdmin))
                 .andExpect(status().isOk())
-                .andExpect(view().name("configuracion-correo"));
+                .andExpect(view().name("configuracion-correo"))
+                .andExpect(content().string(Matchers.containsString(
+                        "id=\"smtp-username\" name=\"username\" type=\"email\" autocomplete=\"off\"")))
+                .andExpect(content().string(Matchers.containsString(
+                        "id=\"smtp-password\" name=\"password\" type=\"password\" autocomplete=\"new-password\"")));
 
         mockMvc.perform(post("/configuracion/correo")
                         .session(sesionAdmin)
@@ -140,6 +148,21 @@ class CuentaRolesWebTest {
                         .param("usarTls", "true"))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/configuracion/correo"));
+
+        mockMvc.perform(get("/configuracion/correo").session(sesionAdmin))
+                .andExpect(status().isOk())
+                .andExpect(content().string(Matchers.containsString("grupoazul.ucd@gmail.com")))
+                .andExpect(content().string(Matchers.not(Matchers.containsString("abcdefghijklmnop"))));
+        mockMvc.perform(post("/configuracion/correo")
+                        .session(sesionAdmin)
+                        .param("host", "smtp.gmail.com")
+                        .param("puerto", "587")
+                        .param("username", "grupoazul.ucd@gmail.com")
+                        .param("password", "")
+                        .param("usarTls", "true"))
+                .andExpect(status().is3xxRedirection())
+                .andExpect(redirectedUrl("/configuracion/correo"));
+        assertEquals("abcdefghijklmnop", correoService.obtenerConfiguracion().getPassword());
 
         // Crear un nuevo rol personalizado con casillas de funciones
         mockMvc.perform(post("/cuentas/roles")

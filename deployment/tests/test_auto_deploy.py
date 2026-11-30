@@ -107,6 +107,16 @@ class AutoDeployTest(unittest.TestCase):
             self.assertEqual(json.loads((auto / "blocked.json").read_text())["revision"],
                              failed_revision)
 
+    def test_azul_release_is_readable_by_nginx(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            (root / "auto").mkdir()
+            release = root / "release"
+            release.mkdir(mode=0o700)
+            with patch.object(deploy, "compose"), patch.object(deploy, "wait_azul"):
+                deploy.deploy_azul(root, "b" * 40, release, {"revision": "a" * 40})
+            self.assertEqual(release.stat().st_mode & 0o777, 0o755)
+
 
 if __name__ == "__main__":
     unittest.main()

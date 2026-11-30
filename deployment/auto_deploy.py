@@ -338,6 +338,7 @@ def recover_azul(root, pending):
 
 
 def deploy_azul(root, revision, release, old):
+    os.chmod(release, 0o755)
     pending = root / "auto" / "pending.json"
     save_json(pending, {"candidate_revision": revision, "old_revision": old["revision"],
                         "old_source": old.get("source", str(root / "source"))})

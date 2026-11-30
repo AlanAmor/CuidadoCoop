@@ -47,6 +47,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "app.seguridad.activa=false"
 })
 @AutoConfigureMockMvc
+@org.springframework.context.annotation.Import(MockMvcCsrfDefaults.class)
 @Transactional
 class FacturacionWebTest {
 

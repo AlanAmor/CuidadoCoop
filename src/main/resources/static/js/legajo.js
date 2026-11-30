@@ -41,6 +41,11 @@
     }
 
     function pedir(url, opciones) {
+        opciones = opciones || {};
+        if (opciones.method && opciones.method !== 'GET') {
+            var token = document.getElementById('csrf-token');
+            opciones.headers = Object.assign({}, opciones.headers, { [token.dataset.header]: token.value });
+        }
         return fetch(url, opciones).then(leerRespuesta, function () {
             throw new Error('No se pudo contactar con el servidor. Revisá tu conexión e intentá de nuevo.');
         });

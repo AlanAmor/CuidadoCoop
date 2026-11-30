@@ -36,6 +36,7 @@ public class LoginController {
     public String iniciarSesion(
             @RequestParam(defaultValue = "") String username,
             @RequestParam(defaultValue = "") String password,
+            HttpServletRequest request,
             HttpSession session,
             Model model) {
         Optional<UsuarioCuenta> cuenta = cuentaService.autenticar(username, password);
@@ -44,6 +45,7 @@ public class LoginController {
             model.addAttribute("usernameIngresado", username);
             return "login";
         }
+        request.changeSessionId();
         sesionHelper.iniciarSesion(session, cuenta.get());
         return "redirect:/";
     }

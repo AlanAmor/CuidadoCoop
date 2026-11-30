@@ -17,6 +17,7 @@
     const HOUR_HEIGHT = 56;
     const detailBox = document.getElementById("calendar-detail");
     const notice = document.getElementById("calendar-notice");
+    const csrfToken = document.getElementById("csrf-token");
     let anchor = new Date(today);
     let currentEvents = [];
     let activeRequest = 0;
@@ -585,7 +586,7 @@
     function enviarMarcacion(asistenciaId, payload) {
         return fetch(`/api/asistencias/${asistenciaId}/marcacion`, {
             method: "POST",
-            headers: {"Content-Type": "application/json", Accept: "application/json"},
+            headers: {"Content-Type": "application/json", Accept: "application/json", [csrfToken.dataset.header]: csrfToken.value},
             body: JSON.stringify(payload)
         })
             .then(res => res.json().then(body => ({ok: res.ok, body})))
@@ -847,7 +848,7 @@
                 const importeSanatorio = sChk.checked && sInput.value ? Number(sInput.value) : 0;
                 fetch(`/api/asistencias/${event.asistenciaId}/adicionales`, {
                     method: "POST",
-                    headers: {"Content-Type": "application/json", Accept: "application/json"},
+                    headers: {"Content-Type": "application/json", Accept: "application/json", [csrfToken.dataset.header]: csrfToken.value},
                     body: JSON.stringify({importeViatico, importeSanatorio})
                 })
                     .then(res => res.json().then(body => ({ok: res.ok, body})))
@@ -889,6 +890,9 @@
             const form = document.createElement("form");
             form.method = "post";
             form.action = `/asistencias/${event.asistenciaId}/eliminar`;
+            const tokenInput = csrfToken.cloneNode();
+            tokenInput.removeAttribute("id");
+            form.appendChild(tokenInput);
             form.dataset.confirm = "¿Eliminar este turno? Esta acción no se puede deshacer.";
             form.addEventListener("submit", submitEvent => {
                 if (!window.confirm(form.dataset.confirm)) {
@@ -1312,7 +1316,7 @@
             save.disabled = true;
             fetch(`/api/asistencias/${event.asistenciaId}`, {
                 method: "POST",
-                headers: {"Content-Type": "application/json", Accept: "application/json"},
+                headers: {"Content-Type": "application/json", Accept: "application/json", [csrfToken.dataset.header]: csrfToken.value},
                 body: JSON.stringify({
                     socioId: partnerField.select.value ? Number(partnerField.select.value) : null,
                     clienteId: clientField.select.value ? Number(clientField.select.value) : null,

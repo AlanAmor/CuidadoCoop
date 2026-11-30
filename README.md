@@ -30,6 +30,8 @@ La conexión se configura con `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`. Para evit
 
 Las pruebas incluyen una base H2 aislada para verificar el mapeo JPA y las consultas de repositorio; no requiere una instancia MySQL para ejecutarse.
 
+Las operaciones que modifican datos requieren un token CSRF, incluidos los pedidos JavaScript. Al iniciar sesión se renueva el identificador de sesión. En producción desactivá los datos y cuentas de demostración (`APP_DATOS_DEMO=false` y `APP_CUENTAS_DEMO=false`) y configurá una contraseña de administrador segura.
+
 ## Fase 3: interfaz operativa
 
 - El dashboard está disponible en `/` y muestra socios en servicio, disponibles y horas cargadas del mes actual.
@@ -99,3 +101,9 @@ Para ejecutar las pruebas unitarias:
 ```powershell
 mvn test
 ```
+
+## Despliegue automático
+
+GitHub Actions ejecuta las pruebas en cada cambio de `main`. El servidor consulta ambas ramas `main` cada cinco minutos y solo despliega revisiones con el CI correspondiente aprobado. La aplicación se detiene brevemente para respaldar la base y los legajos antes de actualizarse; si el arranque falla, se restaura ese respaldo y la versión anterior. Los respaldos locales se conservan siete días y no reemplazan un respaldo externo.
+
+El agente y los temporizadores se encuentran en `deployment/`. El agente instalado en el servidor se administra por separado: actualizar sus archivos en GitHub no cambia automáticamente el código privilegiado que corre en el servidor. Los errores se registran en el journal de systemd (`cuidado-auto-deploy@cuidado` y `cuidado-auto-deploy@azul`). Una revisión cuyo despliegue falla queda bloqueada para evitar interrupciones repetidas; una revisión posterior puede volver a desplegarse. El despliegue también se detiene si falta espacio o si la rama deja de avanzar en línea recta.

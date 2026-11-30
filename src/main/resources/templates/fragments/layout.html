@@ -2,6 +2,8 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <body>
 <header th:fragment="header" class="site-header">
+    <input type="hidden" id="csrf-token" th:name="${_csrf.parameterName}" th:value="${_csrf.token}"
+           th:attr="data-header=${_csrf.headerName}">
     <a class="brand" th:href="@{/}">Cuidado<span>Coop</span></a>
     <nav aria-label="Navegación principal">
         <a th:href="@{/}">Inicio</a>

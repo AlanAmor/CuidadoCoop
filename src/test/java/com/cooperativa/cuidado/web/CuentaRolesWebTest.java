@@ -47,9 +47,11 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
         "spring.datasource.password=",
         "spring.jpa.database-platform=org.hibernate.dialect.H2Dialect",
         "spring.jpa.hibernate.ddl-auto=create-drop",
-        "app.seguridad.activa=true"
+        "app.seguridad.activa=true",
+        "app.cuentas.demo=true"
 })
 @AutoConfigureMockMvc
+@org.springframework.context.annotation.Import(MockMvcCsrfDefaults.class)
 @Transactional
 class CuentaRolesWebTest {
 
